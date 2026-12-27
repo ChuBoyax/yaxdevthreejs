@@ -22,6 +22,8 @@ window.addEventListener("pointermove", (e) => {
 });
 
 (function plxLoop() {
+  // the classic page is hidden while the 3D world runs: nothing to animate
+  if (document.documentElement.classList.contains("mode-world")) { requestAnimationFrame(plxLoop); return; }
   plxScroll += ((window.scrollY || 0) - plxScroll) * 0.08;
   plxMX += (plxTX - plxMX) * 0.05;
   plxMY += (plxTY - plxMY) * 0.05;
@@ -593,6 +595,7 @@ const TESTIMONIAL_API = (
           </figcaption>
         </figure>`;
       }).join("");
+      grid.dataset.live = "1"; // these came from the API, not from the static fallback
     } catch (e) { /* offline / API down — keep the static fallback cards */ }
   }
   loadTestimonials();
