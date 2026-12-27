@@ -113,7 +113,7 @@ function unexploredSections() {
 /* ---------- section tracking (which pages they open) ---------- */
 let activeSection = null;
 const pageObserver = new MutationObserver(() => {
-  const act = document.querySelector(".page.is-active");
+  const act = inWorld() ? null : document.querySelector(".page.is-active");
   if (act && act.id !== activeSection) {
     activeSection = act.id;
     mem.sections[act.id] = (mem.sections[act.id] || 0) + 1;
@@ -124,6 +124,19 @@ const pageObserver = new MutationObserver(() => {
 document.querySelectorAll(".page").forEach((p) =>
   pageObserver.observe(p, { attributes: true, attributeFilter: ["class"] })
 );
+// the 3D world reports which section (building) the visitor is in
+let worldSection = null;
+const inWorld = () => document.documentElement.classList.contains("mode-world");
+window.addEventListener("yax:section", (e) => {
+  const id = e.detail && e.detail.id;
+  if (!SECTION_LABELS[id] && id !== "blog") return;
+  worldSection = id;
+  if (id === activeSection) return;
+  activeSection = id;
+  mem.sections[id] = (mem.sections[id] || 0) + 1;
+  mem.lastSection = id;
+  saveMemory();
+});
 
 /* ---------- project catalog (read straight from the DOM) ----------
    Name, type, year & link for every card — so the AI can talk specifics
@@ -167,11 +180,16 @@ document.querySelectorAll(".proj-card").forEach((card) => {
   card.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
 });
 
+window.addEventListener("yax:project", (e) => {
+  const name = e.detail && e.detail.name;
+  if (findProject(name)) { focusProject = name; noteProject(name); }
+});
+
 /* What the visitor is looking at right now — sent to the AI so it can answer
    "how long did THIS take?" without the visitor naming the project. */
 function currentContext() {
   const activeEl = document.querySelector(".page.is-active");
-  const section = activeEl ? activeEl.id : (mem.lastSection || null);
+  const section = inWorld() ? (worldSection || "home") : activeEl ? activeEl.id : (mem.lastSection || null);
   const onProjects = section === "projects";
   const proj = onProjects && focusProject ? findProject(focusProject) : null;
   return {
@@ -347,7 +365,10 @@ function addMsg(html, who, actions) {
       btn.type = "button";
       btn.className = "ai__action";
       btn.textContent = label;
-      btn.addEventListener("click", () => { location.hash = "#" + hash; });
+      btn.addEventListener("click", () => {
+        if (window.yaxWorld?.section(hash)) return; // walk there in the 3D world
+        location.hash = "#" + hash;
+      });
       row.appendChild(btn);
     });
     b.appendChild(row);
@@ -377,6 +398,7 @@ function reply(texts, opts = {}) {
         hideTyping();
         const last = i === list.length - 1;
         addMsg(txt, "bot", last ? opts.actions : null);
+        window.dispatchEvent(new CustomEvent("yax:talk", { detail: { length: txt.length } }));
         if (last && opts.chips) setChips(opts.chips);
         done();
       }, delay);
@@ -386,6 +408,7 @@ function reply(texts, opts = {}) {
 
 function setChips(labels) {
   chipsEl.innerHTML = "";
+  if (labels && labels.length) labels = window.yaxWorld?.chips() || labels;
   (labels || []).forEach((label) => {
     const c = document.createElement("button");
     c.type = "button";
@@ -406,11 +429,13 @@ function setPanel(open) {
   fab.classList.toggle("is-open", open);
   fab.setAttribute("aria-expanded", String(open));
   hideTeaser();
+  window.dispatchEvent(new CustomEvent("yax:panel", { detail: { open } }));
   if (open && !greeted) { greeted = true; greet(); }
   if (open) setTimeout(() => inputEl.focus(), 150);
 }
 fab.addEventListener("click", () => setPanel(!panelOpen));
 closeBtn.addEventListener("click", () => setPanel(false));
+window.addEventListener("yax:toggle", (e) => setPanel(!!e.detail.open));
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && panelOpen) setPanel(false);
 });
@@ -570,13 +595,13 @@ function greet() {
     reply([
       `Welcome back! 👋 This is visit #${mem.visits}${prevVisitTs ? ` — last time was ${timeAgo(prevVisitTs)}` : ""}.`,
       "I never got your name though. What should I call you? (I'll remember you next time — and Boyet gets to see that you stopped by. 😊)",
-    ]);
+    ], inWorld() ? { chips: DEFAULT_CHIPS } : {});
     awaitingName = true;
   } else {
     reply([
       "Hey! I'm <strong>Yax AI</strong> ✦ — Boyet's portfolio assistant. First time here, right? I remember my visitors, so next time I'll know you. 😊",
       "What should I call you? (Or just ask me anything — type “skip” if you'd rather not.)",
-    ]);
+    ], inWorld() ? { chips: DEFAULT_CHIPS } : {});
     awaitingName = true;
   }
 }
@@ -815,6 +840,7 @@ function askAI(userText) {
       hideTyping();
       if (res.ok && data.ok && data.reply) {
         addMsg(data.reply, "bot");
+        window.dispatchEvent(new CustomEvent("yax:talk", { detail: { length: data.reply.length } }));
         pushHistory("assistant", stripTags(data.reply));
         setChips(DEFAULT_CHIPS);
         return;
@@ -839,6 +865,16 @@ function send(text) {
   mem.chats += 1;
   saveMemory();
   setChips([]);
+
+  // Predefined 3D-world commands ("take me to the lab"). Only the visitor's own
+  // text is matched against a fixed list; AI replies are never executed.
+  const world = window.yaxWorld?.command(val);
+  if (world) {
+    awaitingName = false;
+    reply(world.say, { chips: world.chips });
+    pushHistory("assistant", world.say);
+    return;
+  }
 
   // Memory intents run locally & instantly; everything else goes to the AI.
   const local = localBrain(val);

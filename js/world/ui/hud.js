@@ -1,0 +1,37 @@
+/* HUD — identity, location, prompt, shortcuts, toasts, tutorial. Quiet by design. */
+import * as THREE from "../../vendor/three.module.min.js";
+import { h, px } from "./dom.js";
+import { bus, settings, setSetting, progress, save, isTouch } from "../core/state.js";
+import { gsap } from "../core/gsap.js";
+import { completion } from "../interact/discovery.js";
+
+const v = new THREE.Vector3();
+export class Hud {
+  constructor(app, root) {
+    this.app = app; const sq = (ic, label, fn, key) => h("button.sq", { type: "button", "aria-label": label, title: key ? `${label} (${key})` : label, icon: ic, on: { click: fn } });
+    this.place = h("strong", { "aria-live": "polite" }, "YaxDev World"); this.pct = h("small", {}, ""); this.id = h("button.hud__id", { type: "button", title: "Discoveries", on: { click: () => app.showPanel({ type: "discoveries" }) } }, h("img", { src: "images/opt/logo/yaxdevlogo.webp", alt: "", width: 40, height: 40 }), h("span", {}, this.place, this.pct));
+    this.snd = sq("sound", "Mute sound", () => setSetting("muted", !settings.muted)); this.mini = h("button.mini", { type: "button", "aria-label": "Open the island map", title: "Map (M)", on: { click: () => app.openMap() } });
+    this.key = h("kbd", {}, "E"); this.verb = h("span"); this.name = h("strong"); this.prompt = h("button.prompt", { type: "button", tabindex: "-1", on: { click: () => app.interact() } }, this.key, this.verb, this.name);
+    this.keys = h("ul.keys", { "aria-hidden": "true" }, [["WASD", "Move"], ["Space", "Jump"], ["Shift", "Sprint"], ["M", "Map"], ["F", "View"]].map(([k, l]) => h("li", {}, h("kbd", {}, k), l)));
+    this.bubble = h("div.bubble", { role: "status" }); this.bubble.addEventListener("click", () => app.toggleChat(true)); this.toasts = h("div.toasts", { role: "status", "aria-live": "polite" }); this.tut = h("div.tut", { hidden: true }); this.nav = h("div.way", { hidden: true });
+    this.touch = h("div.touch", {}, h("div.stick", { "aria-hidden": "true" }, h("i")), h("div.touch__b", {}, h("button.tb.tb--act", { type: "button", "aria-label": "Interact", icon: "hand", on: { click: () => app.interact() } }), h("button.tb", { type: "button", "aria-label": "Jump", "data-touch": "jump", icon: "jump" })));
+    this.el = h("div.hud", {}, h("div.hud__tl", {}, this.id, this.nav), h("div.hud__tr", {}, h("div.hud__btns", {}, this.snd, sq("gear", "Settings", () => app.showPanel({ type: "settings" })), sq("menu", "Pause menu", () => app.pause(), "Esc")), this.mini), h("div.hud__bl", {}, this.keys), h("div.hud__bc", {}, this.tut, this.prompt), h("div.hud__br", {}, h("button.yax", { type: "button", "aria-label": "Talk to Yax AI", title: "Yax AI (T)", on: { click: () => app.toggleChat() } }, h("span", { icon: "robot" }), h("b", {}, "Yax AI")), sq("map", "Map", () => app.openMap(), "M")), this.touch); this.el.querySelector(".hud__btns .sq:last-child").classList.add("sq--menu");
+    root.append(this.bubble, this.el, this.toasts); this.el.inert = true;
+    bus.on("prompt", (p) => { this.prompt.classList.toggle("is-on", !!p); this.prompt.tabIndex = p ? 0 : -1; this.touch.querySelector(".tb--act").classList.toggle("is-on", !!p); if (p) { this.verb.textContent = p.verb; this.name.textContent = p.label; } });
+    bus.on("place", (l) => { this.place.textContent = l ? l.name : "Island trail"; gsap.fromTo(this.place, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out" }); }); const pct = () => { this.pct.textContent = `${completion(app.world.badges.length)}% explored`; }; bus.on("progress", pct); bus.on("progress-reset", pct); pct();
+    bus.on("discovered", (l) => { this.toast({ kicker: "Location discovered", title: l.name, text: l.blurb, kind: "place" }); app.audio.play("discover"); app.companion.cheer(); });
+    bus.on("achievement", (a) => { this.toast({ kicker: "World achievement", title: a.name, icon: "trophy", kind: "ach" }); app.audio.play("discover"); app.companion.cheer(); }); bus.on("badge", (n) => { this.toast({ kicker: "Badge found", title: `${n} of ${app.world.badges.length}` }); app.audio.play("badge"); });
+    bus.on("toast", (t) => this.toast(t)); bus.on("bubble", (t) => { this.bubble.classList.toggle("is-on", !!t); if (t) this.bubble.textContent = t; }); bus.on("radio", (t) => { if (t) this.toast({ kicker: "Lo-fi radio", title: t.replace(/-\d+$/, "").split("-").slice(0, 1).join(" ") }); });
+    const sync = () => { this.snd.innerHTML = ""; this.snd.replaceChildren(h("span", { icon: settings.muted ? "mute" : "sound" })); this.snd.setAttribute("aria-label", settings.muted ? "Unmute sound" : "Mute sound"); this.keys.hidden = !settings.hints || isTouch; this.mini.hidden = !settings.minimap; }; sync(); bus.on("setting", sync); bus.on("lock", (on) => this.el.classList.toggle("is-locked", on));
+  }
+  show(on) { this.el.classList.toggle("is-on", on); this.el.inert = !on; if (!on) { this.bubble.classList.remove("is-on"); } }
+  toast({ kicker, title, text, icon: ic, kind = "" }) { const el = h("div.toast", { class: kind && `toast--${kind}` }, ic && h("span", { icon: ic }), h("div", {}, kicker && h("small", {}, kicker), px(title, "strong"), text && h("p", {}, text))); if (kind === "place") this.toasts.querySelectorAll(".toast--place").forEach((o) => o.remove()); while (this.toasts.children.length > 1) this.toasts.firstChild.remove(); this.toasts.append(el); requestAnimationFrame(() => el.classList.add("is-on")); setTimeout(() => { el.classList.remove("is-on"); setTimeout(() => el.remove(), 500); }, kind === "place" ? 5200 : 3800); }
+  /** three things to try, ticked off as they happen */
+  tutorial() {
+    if (progress.tutorial) return; const steps = isTouch ? [["move", "Left thumb: walk"], ["look", "Swipe: look around"], ["map", "Tap the map to fast travel"]] : [["move", "W A S D to walk"], ["look", "Click, then move the mouse"], ["map", "M opens the map"]]; const done = new Set(); this.tut.hidden = false; this.tut.replaceChildren(...steps.map(([k, l]) => h("span", { "data-k": k }, h("i", { icon: "check" }), l)), h("button", { type: "button", on: { click: () => end() } }, "Got it"));
+    const end = () => { progress.tutorial = true; save(); gsap.to(this.tut, { autoAlpha: 0, y: 12, duration: 0.3, onComplete: () => { this.tut.hidden = true; } }); this.tick = null; off(); }; const hit = (k) => { if (done.has(k)) return; done.add(k); this.tut.querySelector(`[data-k=${k}]`)?.classList.add("is-done"); if (done.size === steps.length) setTimeout(end, 900); }; const off = bus.on("map-open", () => hit("map")); this.tick = (m, l) => { if (m) hit("move"); if (l) hit("look"); }; gsap.fromTo(this.tut, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 });
+  }
+  update(camera) { // Yax's speech bubble is pinned to the robot in the world
+    const b = this.bubble; if (!b.classList.contains("is-on")) return; const p = this.app.companion.p; v.set(p.x, p.y + 0.62, p.z).project(camera); if (v.z > 1) { b.style.visibility = "hidden"; return; } b.style.visibility = ""; const top = this.toasts.childElementCount ? Math.max(70, this.toasts.getBoundingClientRect().bottom + 8) : 70, w = b.offsetWidth / 2 + 12, side = this.mini.hidden || (-v.y * 0.5 + 0.5) * innerHeight > 330 ? 0 : 150, x = Math.max(w, Math.min(innerWidth - w - side, (v.x * 0.5 + 0.5) * innerWidth)), y = Math.max(b.offsetHeight + top, Math.min(innerHeight - 90, (-v.y * 0.5 + 0.5) * innerHeight)); b.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  }
+}

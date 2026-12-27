@@ -9,11 +9,24 @@
   <link rel="apple-touch-icon" href="images/logo/yaxdevlogo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="js/theme-init.js"></script>
+  <script src="js/mode-init.js"></script>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/world.css" />
 </head>
 <body>
+  <!-- YaxDev World — the 3D portfolio mounts here; the classic page below stays the content source -->
+  <div id="world" class="world">
+    <div class="wload" id="worldLoader" role="status">
+      <div class="wload__box">
+        <img src="images/opt/logo/yaxdevlogo.webp" alt="" width="96" height="96" />
+        <p class="wload__step" id="worldStep">Loading the island</p>
+        <div class="wload__bar" role="progressbar" aria-label="Loading the 3D world" aria-valuemin="0" aria-valuemax="100"><i id="worldBar"></i></div>
+        <button class="wload__skip" id="worldSkip" type="button">Open the classic portfolio instead</button>
+      </div>
+    </div>
+  </div>
   <!-- parallax background — drifting gradient blobs + slow ring + grain -->
   <div id="bg" class="bgfx" aria-hidden="true">
     <span class="bgfx__blob bgfx__blob--1" data-speed="-0.10" data-depth="26"></span>
@@ -27,8 +40,8 @@
   </div>
   <header class="nav">
     <a href="#home" class="nav__brand" data-cursor aria-label="Yax Dev — Home">
-      <img class="nav__brand-logo nav__brand-logo--dark" src="images/logo/yaxdevlogo.png" alt="Yax Dev" />
-      <img class="nav__brand-logo nav__brand-logo--light" src="images/logo/yaxdevlogoblack.png" alt="Yax Dev" />
+      <img class="nav__brand-logo nav__brand-logo--dark" src="images/opt/logo/yaxdevlogo.webp" alt="Yax Dev" />
+      <img class="nav__brand-logo nav__brand-logo--light" src="images/opt/logo/yaxdevlogoblack.webp" alt="Yax Dev" />
     </a>
     <nav class="nav__links" aria-label="Sections">
       <a href="#home" data-cursor>Home</a>
@@ -41,6 +54,7 @@
       <a href="#contact" data-cursor>Contact</a>
     </nav>
     <div class="nav__right">
+      <button class="nav__world" type="button" data-enter-world data-cursor>Enter World</button>
       <button class="menu-toggle" id="menuToggle" data-cursor aria-label="Open menu" aria-expanded="false">
         <span class="menu-toggle__dots"><i></i><i></i></span>
       </button>
@@ -57,6 +71,7 @@
       <a href="#blog" data-cursor><span class="menu__idx"></span>Blog</a>
       <a href="#contact" data-cursor><span class="menu__idx"></span>Contact</a>
     </nav>
+    <button class="menu__world" type="button" data-enter-world>Enter the 3D world</button>
     <div class="menu__foot">
       <a class="menu__mail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dedalboyet16@gmail.com&amp;su=Hello%20Boyet%20%E2%80%94%20Let%27s%20work%20together&amp;body=Hi%20Boyet%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20about%20a%20project.%0A%0A" target="_blank" rel="noopener noreferrer" data-cursor><span class="menu__mail-text">dedalboyet16@gmail.com</span></a>
       <div class="menu__socials">
@@ -79,41 +94,41 @@
         </div>
       </div>
       <figure class="hero__art hero__art--slideshow" data-art="home" aria-hidden="true">
-        <img class="hero__slide is-active" src="images/programmer.png" alt="" loading="eager" />
-        <img class="hero__slide" src="images/anyangle.png" alt="" loading="eager" />
-        <img class="hero__slide" src="images/itopa.png" alt="" loading="eager" />
-        <img class="hero__slide" src="images/highangle.png" alt="" loading="eager" />
+        <img class="hero__slide is-active" src="images/opt/programmer.webp" alt="" loading="eager" />
+        <img class="hero__slide" src="images/opt/anyangle.webp" alt="" loading="eager" />
+        <img class="hero__slide" src="images/opt/itopa.webp" alt="" loading="eager" />
+        <img class="hero__slide" src="images/opt/highangle.webp" alt="" loading="eager" />
       </figure>
       <section class="marquee" aria-hidden="true">
         <div class="marquee__track">
-          <span class="marquee__item" data-name="HTML"><img class="marquee__logo" src="images/logo/html.png" alt="HTML" /></span>
-          <span class="marquee__item" data-name="CSS"><img class="marquee__logo" src="images/logo/css.png" alt="CSS" /></span>
-          <span class="marquee__item" data-name="JavaScript"><img class="marquee__logo" src="images/logo/javascript.jpg" alt="JavaScript" /></span>
-          <span class="marquee__item" data-name="PHP"><img class="marquee__logo" src="images/logo/php.png" alt="PHP" /></span>
-          <span class="marquee__item" data-name="Laravel"><img class="marquee__logo" src="images/logo/laravel.png" alt="Laravel" /></span>
-          <span class="marquee__item" data-name="Filament"><img class="marquee__logo" src="images/logo/filament.png" alt="Filament" /></span>
-          <span class="marquee__item" data-name="Tailwind CSS"><img class="marquee__logo" src="images/logo/tailwind.png" alt="Tailwind CSS" /></span>
-          <span class="marquee__item" data-name="Node.js"><img class="marquee__logo" src="images/logo/nodes.png" alt="Node.js" /></span>
-          <span class="marquee__item" data-name="MySQL"><img class="marquee__logo" src="images/logo/mysql.png" alt="MySQL" /></span>
-          <span class="marquee__item" data-name="WordPress"><img class="marquee__logo" src="images/logo/wordpress.png" alt="WordPress" /></span>
-          <span class="marquee__item" data-name="Git"><img class="marquee__logo" src="images/logo/git.png" alt="Git" /></span>
-          <span class="marquee__item" data-name="GitHub"><img class="marquee__logo" src="images/logo/github.png" alt="GitHub" /></span>
-          <span class="marquee__item" data-name="VS Code"><img class="marquee__logo" src="images/logo/vscode.png" alt="VS Code" /></span>
-          <span class="marquee__item" data-name="cPanel"><img class="marquee__logo" src="images/logo/cpanel.png" alt="cPanel" /></span>
-          <span class="marquee__item" data-name="HTML"><img class="marquee__logo" src="images/logo/html.png" alt="HTML" /></span>
-          <span class="marquee__item" data-name="CSS"><img class="marquee__logo" src="images/logo/css.png" alt="CSS" /></span>
-          <span class="marquee__item" data-name="JavaScript"><img class="marquee__logo" src="images/logo/javascript.jpg" alt="JavaScript" /></span>
-          <span class="marquee__item" data-name="PHP"><img class="marquee__logo" src="images/logo/php.png" alt="PHP" /></span>
-          <span class="marquee__item" data-name="Laravel"><img class="marquee__logo" src="images/logo/laravel.png" alt="Laravel" /></span>
-          <span class="marquee__item" data-name="Filament"><img class="marquee__logo" src="images/logo/filament.png" alt="Filament" /></span>
-          <span class="marquee__item" data-name="Tailwind CSS"><img class="marquee__logo" src="images/logo/tailwind.png" alt="Tailwind CSS" /></span>
-          <span class="marquee__item" data-name="Node.js"><img class="marquee__logo" src="images/logo/nodes.png" alt="Node.js" /></span>
-          <span class="marquee__item" data-name="MySQL"><img class="marquee__logo" src="images/logo/mysql.png" alt="MySQL" /></span>
-          <span class="marquee__item" data-name="WordPress"><img class="marquee__logo" src="images/logo/wordpress.png" alt="WordPress" /></span>
-          <span class="marquee__item" data-name="Git"><img class="marquee__logo" src="images/logo/git.png" alt="Git" /></span>
-          <span class="marquee__item" data-name="GitHub"><img class="marquee__logo" src="images/logo/github.png" alt="GitHub" /></span>
-          <span class="marquee__item" data-name="VS Code"><img class="marquee__logo" src="images/logo/vscode.png" alt="VS Code" /></span>
-          <span class="marquee__item" data-name="cPanel"><img class="marquee__logo" src="images/logo/cpanel.png" alt="cPanel" /></span>
+          <span class="marquee__item" data-name="HTML"><img class="marquee__logo" src="images/opt/logo/html.webp" alt="HTML" /></span>
+          <span class="marquee__item" data-name="CSS"><img class="marquee__logo" src="images/opt/logo/css.webp" alt="CSS" /></span>
+          <span class="marquee__item" data-name="JavaScript"><img class="marquee__logo" src="images/opt/logo/javascript.webp" alt="JavaScript" /></span>
+          <span class="marquee__item" data-name="PHP"><img class="marquee__logo" src="images/opt/logo/php.webp" alt="PHP" /></span>
+          <span class="marquee__item" data-name="Laravel"><img class="marquee__logo" src="images/opt/logo/laravel.webp" alt="Laravel" /></span>
+          <span class="marquee__item" data-name="Filament"><img class="marquee__logo" src="images/opt/logo/filament.webp" alt="Filament" /></span>
+          <span class="marquee__item" data-name="Tailwind CSS"><img class="marquee__logo" src="images/opt/logo/tailwind.webp" alt="Tailwind CSS" /></span>
+          <span class="marquee__item" data-name="Node.js"><img class="marquee__logo" src="images/opt/logo/nodes.webp" alt="Node.js" /></span>
+          <span class="marquee__item" data-name="MySQL"><img class="marquee__logo" src="images/opt/logo/mysql.webp" alt="MySQL" /></span>
+          <span class="marquee__item" data-name="WordPress"><img class="marquee__logo" src="images/opt/logo/wordpress.webp" alt="WordPress" /></span>
+          <span class="marquee__item" data-name="Git"><img class="marquee__logo" src="images/opt/logo/git.webp" alt="Git" /></span>
+          <span class="marquee__item" data-name="GitHub"><img class="marquee__logo" src="images/opt/logo/github.webp" alt="GitHub" /></span>
+          <span class="marquee__item" data-name="VS Code"><img class="marquee__logo" src="images/opt/logo/vscode.webp" alt="VS Code" /></span>
+          <span class="marquee__item" data-name="cPanel"><img class="marquee__logo" src="images/opt/logo/cpanel.webp" alt="cPanel" /></span>
+          <span class="marquee__item" data-name="HTML"><img class="marquee__logo" src="images/opt/logo/html.webp" alt="HTML" /></span>
+          <span class="marquee__item" data-name="CSS"><img class="marquee__logo" src="images/opt/logo/css.webp" alt="CSS" /></span>
+          <span class="marquee__item" data-name="JavaScript"><img class="marquee__logo" src="images/opt/logo/javascript.webp" alt="JavaScript" /></span>
+          <span class="marquee__item" data-name="PHP"><img class="marquee__logo" src="images/opt/logo/php.webp" alt="PHP" /></span>
+          <span class="marquee__item" data-name="Laravel"><img class="marquee__logo" src="images/opt/logo/laravel.webp" alt="Laravel" /></span>
+          <span class="marquee__item" data-name="Filament"><img class="marquee__logo" src="images/opt/logo/filament.webp" alt="Filament" /></span>
+          <span class="marquee__item" data-name="Tailwind CSS"><img class="marquee__logo" src="images/opt/logo/tailwind.webp" alt="Tailwind CSS" /></span>
+          <span class="marquee__item" data-name="Node.js"><img class="marquee__logo" src="images/opt/logo/nodes.webp" alt="Node.js" /></span>
+          <span class="marquee__item" data-name="MySQL"><img class="marquee__logo" src="images/opt/logo/mysql.webp" alt="MySQL" /></span>
+          <span class="marquee__item" data-name="WordPress"><img class="marquee__logo" src="images/opt/logo/wordpress.webp" alt="WordPress" /></span>
+          <span class="marquee__item" data-name="Git"><img class="marquee__logo" src="images/opt/logo/git.webp" alt="Git" /></span>
+          <span class="marquee__item" data-name="GitHub"><img class="marquee__logo" src="images/opt/logo/github.webp" alt="GitHub" /></span>
+          <span class="marquee__item" data-name="VS Code"><img class="marquee__logo" src="images/opt/logo/vscode.webp" alt="VS Code" /></span>
+          <span class="marquee__item" data-name="cPanel"><img class="marquee__logo" src="images/opt/logo/cpanel.webp" alt="cPanel" /></span>
         </div>
       </section>
     </section>
@@ -197,13 +212,13 @@
         <section class="resume__section">
           <h4 class="resume__label">Projects</h4>
           <ul class="resume__plist">
-            <li><span class="resume__pname">Leopards Motorboat Service(LMBS)</span><span class="resume__pdesc">Booking &amp; management web application.</span></li>
-            <li><span class="resume__pname">Legislative Tracking System Padre Burgos(LTSPB)</span><span class="resume__pdesc">Legislative tracking system with admin portal.</span></li>
-            <li><span class="resume__pname">Hilongos National Vacational School(HNVS) Portal</span><span class="resume__pdesc">Web-based school management system with enrollment, reporting, &amp; and student ID generation features.</span></li>
-            <li><span class="resume__pname">MLGCL ID Maker</span><span class="resume__pdesc">ID generation &amp; printing web app.</span></li>
-            <li><span class="resume__pname">IBIS</span><span class="resume__pdesc">LGU information &amp; records government portal.</span></li>
-            <li><span class="resume__pname">MLGCL Library</span><span class="resume__pdesc">Library management system.</span></li>
-            <li><span class="resume__pname">NaturoDoc</span><span class="resume__pdesc">Healthcare management system with patient portal, teleconsultation, appointment scheduling, and payment management features.</span></li>
+            <li data-project="lmbs"><span class="resume__pname">Leopards Motorboat Service(LMBS)</span><span class="resume__pdesc">Booking &amp; management web application.</span></li>
+            <li data-project="lts"><span class="resume__pname">Legislative Tracking System Padre Burgos(LTSPB)</span><span class="resume__pdesc">Legislative tracking system with admin portal.</span></li>
+            <li data-project="hnvs"><span class="resume__pname">Hilongos National Vacational School(HNVS) Portal</span><span class="resume__pdesc">Web-based school management system with enrollment, reporting, &amp; and student ID generation features.</span></li>
+            <li data-project="idmaker"><span class="resume__pname">MLGCL ID Maker</span><span class="resume__pdesc">ID generation &amp; printing web app.</span></li>
+            <li data-project="ibis"><span class="resume__pname">IBIS</span><span class="resume__pdesc">LGU information &amp; records government portal.</span></li>
+            <li data-project="mlgcl"><span class="resume__pname">MLGCL Library</span><span class="resume__pdesc">Library management system.</span></li>
+            <li data-project="naturodoc"><span class="resume__pname">NaturoDoc</span><span class="resume__pdesc">Healthcare management system with patient portal, teleconsultation, appointment scheduling, and payment management features.</span></li>
           </ul>
         </section>
 
@@ -286,8 +301,8 @@
         <h2 class="reveal-y">Projects</h2>
       </div>
       <div class="work__grid" id="workList">
-        <a class="proj-card reveal" href="https://lmbs-staging.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-06-30">
-          <div class="proj-card__media"><img src="images/lmbs.png" alt="LMBS" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://lmbs-staging.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-06-30" data-id="lmbs" data-stack="Laravel, Filament">
+          <div class="proj-card__media"><img src="images/opt/lmbs.webp" alt="LMBS" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <span class="proj-card__award">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5c0 1.9 1.06 3.55 2.62 4.4L8 22l4-2 4 2-1.62-10.6A5 5 0 0 0 17 7a5 5 0 0 0-5-5z"/></svg>
@@ -299,8 +314,8 @@
             <div class="proj-card__meta"><span>Capstone · Web App</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://lts-pb.creativedevlabs.com/admin/login" target="_blank" rel="noopener" data-cursor data-updated="2026-06-20">
-          <div class="proj-card__media"><img src="images/lts.png" alt="LTS PB" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://lts-pb.creativedevlabs.com/admin/login" target="_blank" rel="noopener" data-cursor data-updated="2026-06-20" data-id="lts">
+          <div class="proj-card__media"><img src="images/opt/lts.webp" alt="LTS PB" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">02</span>
@@ -308,8 +323,8 @@
             <div class="proj-card__meta"><span>Admin Portal</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://portal.hnvs.edu.ph/" target="_blank" rel="noopener" data-cursor data-updated="2026-06-10">
-          <div class="proj-card__media"><img src="images/hnvs.png" alt="HNVS Portal" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://portal.hnvs.edu.ph/" target="_blank" rel="noopener" data-cursor data-updated="2026-06-10" data-id="hnvs" data-stack="Laravel, Filament">
+          <div class="proj-card__media"><img src="images/opt/hnvs.webp" alt="HNVS Portal" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">03</span>
@@ -317,8 +332,8 @@
             <div class="proj-card__meta"><span>School Portal</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://idmaker.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-05-15">
-          <div class="proj-card__media"><img src="images/mlgidmaker.png" alt="ID Maker" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://idmaker.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-05-15" data-id="idmaker">
+          <div class="proj-card__media"><img src="images/opt/mlgidmaker.webp" alt="ID Maker" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">04</span>
@@ -326,8 +341,8 @@
             <div class="proj-card__meta"><span>Web App</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://docn.picson.online/" target="_blank" rel="noopener" data-cursor data-updated="2026-04-20">
-          <div class="proj-card__media"><img src="images/docn.png" alt="DOCN" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://docn.picson.online/" target="_blank" rel="noopener" data-cursor data-updated="2026-04-20" data-id="naturodoc">
+          <div class="proj-card__media"><img src="images/opt/docn.webp" alt="DOCN" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">05</span>
@@ -335,8 +350,8 @@
             <div class="proj-card__meta"><span>Web App</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://ibis.lgubatoleyte.gov.ph/admin" target="_blank" rel="noopener" data-cursor data-updated="2026-06-25">
-          <div class="proj-card__media"><img src="images/rbi.png" alt="IBIS" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://ibis.lgubatoleyte.gov.ph/admin" target="_blank" rel="noopener" data-cursor data-updated="2026-06-25" data-id="ibis">
+          <div class="proj-card__media"><img src="images/opt/rbi.webp" alt="IBIS" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">06</span>
@@ -344,8 +359,8 @@
             <div class="proj-card__meta"><span>Government Portal</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://chrstnmlbl.vercel.app/" target="_blank" rel="noopener" data-cursor data-updated="2025-12-10">
-          <div class="proj-card__media"><img src="images/chrstn.png" alt="Christine's Portfolio Website" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://chrstnmlbl.vercel.app/" target="_blank" rel="noopener" data-cursor data-updated="2025-12-10" data-id="christine">
+          <div class="proj-card__media"><img src="images/opt/chrstn.webp" alt="Christine's Portfolio Website" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">07</span>
@@ -353,8 +368,8 @@
             <div class="proj-card__meta"><span>Portfolio</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://yaxdedal.site/" target="_blank" rel="noopener" data-cursor data-updated="2026-07-01">
-          <div class="proj-card__media"><img src="images/yaxdedal.png" alt="Yax Dedal" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://yaxdedal.site/" target="_blank" rel="noopener" data-cursor data-updated="2026-07-01" data-id="yaxdedal">
+          <div class="proj-card__media"><img src="images/opt/yaxdedal.webp" alt="Yax Dedal" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">08</span>
@@ -362,8 +377,8 @@
             <div class="proj-card__meta"><span>Portfolio</span><span>2026</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://library.mlgcl.edu.ph/" target="_blank" rel="noopener" data-cursor data-updated="2026-03-05">
-          <div class="proj-card__media"><img src="images/library.png" alt="MLGCL Library" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://library.mlgcl.edu.ph/" target="_blank" rel="noopener" data-cursor data-updated="2026-03-05" data-id="mlgcl" data-stack="Laravel, Filament">
+          <div class="proj-card__media"><img src="images/opt/library.webp" alt="MLGCL Library" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">09</span>
@@ -371,8 +386,8 @@
             <div class="proj-card__meta"><span>Library System</span><span>2025</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://hsashs.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-07-12">
-          <div class="proj-card__media"><img src="images/hsashs.png" alt="Hindang Stand-Alone Senior High School" loading="lazy" /></div>
+        <a class="proj-card reveal" href="https://hsashs.creativedevlabs.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-07-12" data-id="hsashs">
+          <div class="proj-card__media"><img src="images/opt/hsashs.webp" alt="Hindang Stand-Alone Senior High School" loading="lazy" /></div>
           <span class="proj-card__border"></span>
           <div class="proj-card__info">
             <span class="proj-card__num">10</span>
@@ -380,9 +395,9 @@
             <div class="proj-card__meta"><span>School Portal</span><span>2026</span></div>
           </div>
         </a>
-        <a class="proj-card reveal" href="https://rfvhemodialysis.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-09-25">
+        <a class="proj-card reveal" href="https://rfvhemodialysis.com/" target="_blank" rel="noopener" data-cursor data-updated="2026-09-25" data-id="rfv">
         <div class="proj-card__media">
-          <img src="images/rfv.png" alt="RFV Hemodialysis" loading="lazy" />
+          <img src="images/opt/rfv.webp" alt="RFV Hemodialysis" loading="lazy" />
         </div>
         <span class="proj-card__border"></span>
         <div class="proj-card__info">
@@ -504,7 +519,7 @@
               <span class="blog__excerpt">What I learned about real users and real deadlines while building the HNVS school portal.</span>
             </span>
             <span class="blog__media" aria-hidden="true">
-              <img src="images/hnvs.png" alt="" loading="lazy" />
+              <img src="images/opt/hnvs.webp" alt="" loading="lazy" />
               <span class="blog__media-arrow">→</span>
             </span>
           </button>
@@ -522,7 +537,7 @@
               <span class="blog__excerpt">Admin panels used to take so much of my time. These two tools changed that for me.</span>
             </span>
             <span class="blog__media" aria-hidden="true">
-              <img src="images/lmbs.png" alt="" loading="lazy" />
+              <img src="images/opt/lmbs.webp" alt="" loading="lazy" />
               <span class="blog__media-arrow">→</span>
             </span>
           </button>
@@ -540,7 +555,7 @@
               <span class="blog__excerpt">We brought our ID Maker app to a real school — long lines, printer problems, and all.</span>
             </span>
             <span class="blog__media" aria-hidden="true">
-              <img src="images/mlgidmaker.png" alt="" loading="lazy" />
+              <img src="images/opt/mlgidmaker.webp" alt="" loading="lazy" />
               <span class="blog__media-arrow">→</span>
             </span>
           </button>
@@ -558,7 +573,7 @@
               <span class="blog__excerpt">My teacher asked me to help teach other students. I was not ready — but I said yes.</span>
             </span>
             <span class="blog__media" aria-hidden="true">
-              <img src="images/library.png" alt="" loading="lazy" />
+              <img src="images/opt/library.webp" alt="" loading="lazy" />
               <span class="blog__media-arrow">→</span>
             </span>
           </button>
@@ -645,10 +660,10 @@
     </section>
     <section class="contact page" id="contact">
       <figure class="hero__art hero__art--contact hero__art--slideshow" data-art="contact" aria-hidden="true">
-        <img class="hero__slide is-active" src="images/programmer.png" alt="" loading="lazy" />
-        <img class="hero__slide" src="images/anyangle.png" alt="" loading="lazy" />
-        <img class="hero__slide" src="images/itopa.png" alt="" loading="lazy" />
-        <img class="hero__slide" src="images/highangle.png" alt="" loading="lazy" />
+        <img class="hero__slide is-active" src="images/opt/programmer.webp" alt="" loading="lazy" />
+        <img class="hero__slide" src="images/opt/anyangle.webp" alt="" loading="lazy" />
+        <img class="hero__slide" src="images/opt/itopa.webp" alt="" loading="lazy" />
+        <img class="hero__slide" src="images/opt/highangle.webp" alt="" loading="lazy" />
       </figure>
       <h2 class="contact__title">
         <span class="line"><span class="reveal-y">Let's build</span></span>
@@ -716,5 +731,6 @@
   <script type="module" src="js/blog.js"></script>
   <script type="module" src="js/ai.js"></script>
   <script src="js/console-egg.js"></script>
+  <script type="module" src="js/world/boot.js"></script>
 </body>
 </html>
